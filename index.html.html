@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manifested GO — 21 дней проявленности</title>
+<style>
+  :root{
+    --bg:#0a0d13;--panel:#141a25;--muted:#243043;--text:#eaf2ff;--sub:#9fb0c9;
+    --accent:#7ec3ff;--accent2:#7affb4;--ok:#a3ffbf;--danger:#ff859a;--warn:#ffd48a;
+  }
+  *{box-sizing:border-box} body{margin:0;background:radial-gradient(800px 400px at 30% 0%,#0e1320 0,#0a0d13 50%);
+    color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Helvetica,Arial}
+  .wrap{max-width:1000px;margin:0 auto;padding:14px}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .card{background:rgba(20,26,37,.92);backdrop-filter: blur(8px);border:1px solid var(--muted);border-radius:16px;padding:14px}
+  h1{margin:0 0 4px 0;font-size:22px} .muted{color:var(--sub)}
+  .pill{padding:4px 10px;border:1px solid var(--muted);border-radius:999px;font-size:12px}
+  .big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+       width:100%;height:220px;border-radius:18px;border:1px solid var(--muted);
+       background: radial-gradient(140px 120px at 50% 30%, rgba(126,195,255,.15), rgba(122,255,180,.06)), #111523;
+       color:#eaf0ff;font-size:22px;font-weight:700;cursor:pointer;box-shadow:0 4px 0 #0a0d18;transition:transform .05s}
+  .big:active{transform:translateY(2px);box-shadow:0 2px 0 #0a0d18}
+  .btn{padding:10px 12px;border-radius:12px;border:1px solid var(--muted);background:#10162a;color:#fff;cursor:pointer}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .btn-acc{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#08121a;border:0;font-weight:700}
+  .btn-ok{background:var(--ok);color:#061410;border:0}
+  .btn-warn{background:var(--warn);color:#231700;border:0}
+  .btn-danger{background:var(--danger);color:#23060b;border:0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .list-row{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--muted);border-radius:12px;margin-bottom:8px}
+  .progress{height:10px;background:#0f1422;border-radius:999px;overflow:hidden;border:1px solid var(--muted)}
+  .bar{height:100%;background:linear-gradient(90deg, var(--accent), #8ef6ff)}
+  .small{font-size:12px}
+  .reward{display:flex;gap:10px;align-items:flex-start;padding:8px;border:1px dashed var(--muted);border-radius:12px;margin-bottom:8px}
+  .reward.done{border-style:solid;border-color:#1f3a2b;background:rgba(34,73,53,.25)}
+  .reward.lock .pill{border-color:#3a3444;color:#cfcde6}
+  .char{font-size:44px;filter: drop-shadow(0 6px 10px rgba(126,195,255,.2));}
+  input[type="text"]{width:100%;background:#0f1422;border:1px solid var(--muted);color:#fff;border-radius:10px;padding:8px}
+  .footer{margin-top:14px;padding-top:12px;border-top:1px solid var(--muted);font-size:12px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="row" style="align-items:flex-end;justify-content:space-between">
+    <div>
+      <h1>Manifested GO — 21 дней</h1>
+      <div class="muted" id="hello">Загрузка…</div>
+    </div>
+    <div class="row" style="gap:8px">
+      <span class="pill">День <b id="day">1</b>/21</span>
+      <span class="pill">Серия <b id="streak">0</b></span>
+      <span class="pill">Энергия сегодня <b id="energy">0</b></span>
+    </div>
+  </header>
+
+  <section class="card" style="margin-top:12px">
+    <div class="row" style="align-items:center">
+      <div style="flex:2;min-width:260px">
+        <button id="tap" class="big">
+          <div class="char" id="char">🌀</div>
+          <div>Проявиться!</div>
+          <div class="small">+<span id="perTap">1</span> энергии за тап</div>
+        </button>
+        <div class="grid2" style="margin-top:8px">
+          <button id="checkin" class="btn btn-acc">Отметиться на день</button>
+          <button id="nextDay" class="btn">След. день →</button>
+        </div>
+        <div class="small muted" id="tips"></div>
+      </div>
+      <div style="flex:1;min-width:250px">
+        <div style="font-weight:700;margin-bottom:8px">Награды дня</div>
+        <div id="rewards"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="row" style="margin-top:12px">
+    <div class="card" style="flex:1;min-width:280px">
+      <div style="font-weight:700;margin-bottom:8px">Апгрейды</div>
+      <div id="upgrades"></div>
+    </div>
+    <div class="card" style="flex:1;min-width:280px">
+      <div style="font-weight:700;margin-bottom:8px">Полезняшки за 21 день</div>
+      <div id="plan"></div>
+    </div>
+    <div class="card" style="flex:1;min-width:280px">
+      <div style="font-weight:700;margin-bottom:8px">Рефералы</div>
+      <div class="list-row"><div>Твой код:</div><div><b id="refCode"></b></div></div>
+      <div class="list-row"><input id="refInput" type="text" placeholder="Ввести код друга"><button id="refBtn" class="btn">Активировать</button></div>
+      <div class="small muted">+500 энергии за код (один раз). В реале — сервером.</div>
+    </div>
+  </section>
+
+  <div class="footer">
+    Это офлайн-демо. В реальном Mini App награды будут выдаваться с сервера (ссылки/файлы/доступ). Здесь — текстовые заглушки для демонстрации.
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "manifested_go_v1";
+
+// Темы дня → список наград (порог → контент)
+const DAY_REWARDS = [
+  { theme:"Намерение и фокус", items:[
+    [200,"Микро-урок: как ставить 1 цель на 21 день"],
+    [500,"Урок: формула намерения + чек-лист PDF"],
+    [1000,"Пак: шаблоны ежедневника (Notion/Google)"],
+    [1500,"Материал: трекер привычек (таблица)"]
+  ]},
+  { theme:"Движение и энергия", items:[
+    [200,"Микро-урок: зарядка 5 минут"],
+    [500,"Видео: разминка без коврика"],
+    [1000,"План: 3 варианта активности на неделю"],
+    [1500,"Бонус: шпаргалка по осанке"]
+  ]},
+  { theme:"Оффер и продукт", items:[
+    [200,"Шаблон: оффер 1-страница"],
+    [500,"Гайд: боли/результаты/обещания"],
+    [1000,"Пак: 5 лид-магнитов под твою нишу"],
+    [1500,"Чек-лист: быстрый аудит оффера"]
+  ]},
+  { theme:"Финансы под контроль", items:[
+    [200,"Шаблон: доходы/расходы (таблица)"],
+    [500,"Гайд: 3 правила личных финансов"],
+    [1000,"Пак: автоматизация учёта (инструкции)"],
+    [1500,"Материал: финансовая грамотность — таблица"]
+  ]},
+  { theme:"Быстрый заработок", items:[
+    [200,"Список: 10 быстрых идей дохода"],
+    [500,"Скрипт: первое касание в ЛС"],
+    [1000,"Пак: 3 мини-оффера на 48 часов"],
+    [1500,"Чек-лист: от заявки до оплаты за 1 день"]
+  ]},
+  { theme:"Контент и проявленность", items:[
+    [200,"Гайд: 3 темы × 2 формата"],
+    [500,"Шпаргалка: структура микропоста"],
+    [1000,"Пак: 30 крючков для Reels/Shorts"],
+    [1500,"Секреты монтажа: быстрый флоу + список приложений"]
+  ]},
+  { theme:"Цифровой детокс", items:[
+    [200,"Техника: 30 минут без экрана"],
+    [500,"Гайд: как вернуть фокус"],
+    [1000,"Пак: шаблоны планирования Pomodoro"],
+    [1500,"Материал: карта отвлечений → действия"]
+  ]},
+  { theme:"Сон и восстановление", items:[
+    [200,"Шпаргалка: гигиена сна"],
+    [500,"Аудио: вечерний ритуал 5 мин"],
+    [1000,"План: режим на 3 ночи"],
+    [1500,"Чек-лист: утренний старт"]
+  ]},
+  { theme:"Мини-воронка продаж", items:[
+    [200,"Схема: лид-магнит→прогрев→оффер"],
+    [500,"Гайд: 1 CTA на 3 дня"],
+    [1000,"Пак: 5 писем/постов прогрева"],
+    [1500,"Материал: мини-лендинг (шаблон)"]
+  ]},
+  { theme:"Доходные цели", items:[
+    [200,"Калькулятор: выручка и метрики"],
+    [500,"Шаблон: цель на 30 дней"],
+    [1000,"Пак: трекеры лидов/конверсий"],
+    [1500,"Материал: «ценность часа»"]
+  ]},
+  { theme:"Продающий диалог", items:[
+    [200,"Скрипт: 7 реплик"],
+    [500,"Промо: 3 тёплых касания"],
+    [1000,"Пак: возражения/ответы"],
+    [1500,"Шаблон: бронь и оплата"]
+  ]},
+  { theme:"Контент-спринт", items:[
+    [200,"Сетка: 3 поста + 1 рилс"],
+    [500,"Гайд: тезисы без воды"],
+    [1000,"Пак: 10 заголовков"],
+    [1500,"Материал: чек-лист продакшна"]
+  ]},
+  { theme:"Фокус 25 минут", items:[
+    [200,"Таймер: 1×Pomodoro"],
+    [500,"Гайд: как выбирать 1 задачу"],
+    [1000,"Пак: анти-прокрастинация"],
+    [1500,"Материал: карта фокуса"]
+  ]},
+  { theme:"Питание осознанно", items:[
+    [200,"Шпаргалка: тарелка 7/10"],
+    [500,"Список: быстрые полезные перекусы"],
+    [1000,"План: меню на 3 дня"],
+    [1500,"Материал: гидратация/соль/клетчатка"]
+  ]},
+  { theme:"Доказательства/кейсы", items:[
+    [200,"Шаблон: запрос отзыва"],
+    [500,"Гайд: как оформить кейс"],
+    [1000,"Пак: 3 примера кейсов"],
+    [1500,"Материал: «социальное доказательство»"]
+  ]},
+  { theme:"Ценность часа", items:[
+    [200,"Калькулятор ценности часа"],
+    [500,"Гайд: вычёркиваем лишнее"],
+    [1000,"Пак: приоритеты на неделю"],
+    [1500,"Материал: анти-шум"]
+  ]},
+  { theme:"Мини-запуск", items:[
+    [200,"Шаблон поста-оффера"],
+    [500,"Гайд: 5 ЛС правильно"],
+    [1000,"Пак: быстрая оплата (инстр.)"],
+    [1500,"Материал: чек-лист мини-запуска"]
+  ]},
+  { theme:"Короткое видео", items:[
+    [200,"Скрипт: 15 сек"],
+    [500,"Гайд: CTA и хук"],
+    [1000,"Пак: 10 сценариев"],
+    [1500,"Материал: монтаж за 5 мин"]
+  ]},
+  { theme:"Сервис себе", items:[
+    [200,"Идеи: 10 маленьких услуг себе"],
+    [500,"Гайд: забота без чувства вины"],
+    [1000,"Пак: список радостей"],
+    [1500,"Материал: дыхание/тишина 5 мин"]
+  ]},
+  { theme:"Пульс-выход", items:[
+    [200,"Гайд: темп разговора"],
+    [500,"План: 20–30 минут"],
+    [1000,"Пак: растяжка после"],
+    [1500,"Материал: самочувствие-трекер"]
+  ]},
+  { theme:"Финальный рывок/рефлексия", items:[
+    [200,"Шаблон: итоги по сферам"],
+    [500,"Гайд: план на 21 день дальше"],
+    [1000,"Пак: инструменты «на каждый день»"],
+    [1500,"Материал: чек-лист устойчивости"]
+  ]}
+];
+
+const state = load() || {
+  day: 1, streak: 0, lastCheckinDate: null,
+  energyToday: 0, perTap: 1,
+  opened: {}, // day -> thresholds unlocked {200:true,...}
+  upgrades: { tap:0, mult:0, chest:0 },
+  refCode: genCode(), usedRef:false
+};
+
+function load(){ try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch{ return null; } }
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function fmt(n){ return Math.floor(n).toLocaleString("ru-RU"); }
+function genCode(){ return Math.random().toString(36).slice(2,8).toUpperCase(); }
+
+const el = id => document.getElementById(id);
+
+function toast(msg){
+  const t = document.createElement("div");
+  t.textContent = msg;
+  t.style.position="fixed"; t.style.left="50%"; t.style.top="16px"; t.style.transform="translateX(-50%)";
+  t.style.background="#0f1628"; t.style.border="1px solid #2b3751"; t.style.padding="8px 12px"; t.style.borderRadius="10px"; t.style.zIndex=1000;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),1300);
+}
+
+function todayKey(){ const d=new Date(); return d.toISOString().slice(0,10); }
+
+function checkin(){
+  const today = todayKey();
+  if (state.lastCheckinDate === today) { toast("На сегодня уже отмечались ✅"); return; }
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+  const yKey = yesterday.toISOString().slice(0,10);
+  state.streak = (state.lastCheckinDate===yKey) ? (state.streak+1) : 1;
+  state.lastCheckinDate = today;
+  // дневной бонус
+  const bonus = 50 + state.streak*10;
+  state.energyToday += bonus;
+  toast(`Чек-ин: серия ${state.streak} • +${bonus} энергии`);
+  save(); render();
+}
+
+function tap(){
+  const gain = state.perTap * (1 + state.upgrades.tap*0.2);
+  state.energyToday += gain;
+  unlockRewards();
+  save(); render();
+}
+
+function unlockRewards(){
+  const items = DAY_REWARDS[state.day-1].items;
+  state.opened[state.day] = state.opened[state.day] || {};
+  for (const [th] of items){
+    if (state.energyToday >= th && !state.opened[state.day][th]){
+      state.opened[state.day][th] = true;
+      toast(`Открыто: награда за ${th} ⚡️`);
+    }
+  }
+}
+
+function nextDay(){
+  if (state.day>=21){ toast("Это был финал! Можно начать заново — сбросить день на 1."); return; }
+  state.day += 1;
+  state.energyToday = 0;
+  save(); render();
+}
+
+function buy(kind){
+  // простые цены
+  const price = kind==="tap" ? 100*Math.pow(1.4, state.upgrades.tap) :
+               kind==="mult" ? 250*Math.pow(1.7, state.upgrades.mult) :
+               kind==="chest" ? 200*Math.pow(1.6, state.upgrades.chest) : 999999;
+  const p = Math.floor(price);
+  if (state.energyToday < p){ toast("Недостаточно энергии сегодня"); return; }
+  state.energyToday -= p;
+  state.upgrades[kind]++;
+  if (kind==="tap") state.perTap += 1;
+  if (kind==="mult") state.perTap = Math.round(state.perTap*1.2);
+  if (kind==="chest") { // моментальный подарок
+    const gift = 150 + state.upgrades.chest*50;
+    state.energyToday += gift;
+    toast(`Сундук дня: +${gift} энергии`);
+  }
+  save(); render();
+}
+
+function render(){
+  el("day").textContent = state.day;
+  el("streak").textContent = state.streak;
+  el("energy").textContent = fmt(state.energyToday);
+  el("perTap").textContent = Math.max(1, Math.floor(state.perTap * (1 + state.upgrades.tap*0.2)));
+  el("hello").innerHTML = "Тапай, открывай награды и каждый день забирай полезные материалы. Нужна реальная выдача файлов/ссылок — подключим сервер и бота.";
+
+  // tips
+  const items = DAY_REWARDS[state.day-1].items;
+  const next = items.find(([th]) => state.energyToday < th);
+  el("tips").textContent = next ? `Ещё ${fmt(next[0]-state.energyToday)} энергии до награды: «${next[1]}»` : "Все награды дня открыты!";
+
+  // rewards panel
+  const box = el("rewards"); box.innerHTML="";
+  state.opened[state.day] = state.opened[state.day] || {};
+  items.forEach(([th, label])=>{
+    const done = !!state.opened[state.day][th];
+    const row = document.createElement("div");
+    row.className = "reward " + (done?"done":"lock");
+    row.innerHTML = `<div style="flex:1">
+        <div><b>${label}</b></div>
+        <div class="small muted">Порог: ${fmt(th)} энергии</div>
+      </div>
+      <button class="btn ${done?'btn-ok':'btn-acc'}" data-th="${th}">${done?'Скачать/Открыть':'Открыть'}</button>`;
+    box.appendChild(row);
+  });
+  box.querySelectorAll("button[data-th]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const th = +btn.getAttribute("data-th");
+      if (!state.opened[state.day][th]){
+        toast("Нужно дотапать до порога"); return;
+      }
+      // В реале тут будет переход по ссылке/отдача файла с сервера
+      alert("Демонстрация: здесь откроется ваш материал/ссылка для «"+items.find(([t])=>t===th)[1]+"»");
+    });
+  });
+
+  // upgrades
+  const up = el("upgrades"); up.innerHTML="";
+  const ups = [
+    {k:"tap", name:"Сила тапа", desc:"+1 базовой энергии за тап", price:100*Math.pow(1.4,state.upgrades.tap), lvl: state.upgrades.tap},
+    {k:"mult", name:"Мульти-тап", desc:"+20% к силе тапа (стапается)", price:250*Math.pow(1.7,state.upgrades.mult), lvl: state.upgrades.mult},
+    {k:"chest", name:"Сундук дня", desc:"Моментальный подарок энергии", price:200*Math.pow(1.6,state.upgrades.chest), lvl: state.upgrades.chest},
+  ];
+  ups.forEach(it=>{
+    const row = document.createElement("div"); row.className="list-row";
+    row.innerHTML = `<div><div><b>${it.name}</b> <span class="pill">LVL ${it.lvl}</span></div>
+      <div class="small muted">${it.desc}</div></div>
+      <button class="btn btn-acc" data-k="${it.k}">Купить<br><small>${fmt(it.price)}</small></button>`;
+    up.appendChild(row);
+  });
+  up.querySelectorAll("button[data-k]").forEach(b=> b.addEventListener("click", ()=>buy(b.getAttribute("data-k"))));
+
+  // plan
+  const plan = el("plan"); plan.innerHTML="";
+  DAY_REWARDS.forEach((d,i)=>{
+    const div = document.createElement("div"); div.className="list-row";
+    div.innerHTML = `<div><b>День ${i+1}</b> — ${d.theme}</div>
+      <button class="btn" data-goto="${i+1}">Открыть</button>`;
+    plan.appendChild(div);
+  });
+  plan.querySelectorAll("button[data-goto]").forEach(b=> b.addEventListener("click", ()=>{ state.day=+b.getAttribute("data-goto"); state.energyToday=0; save(); render(); }));
+
+  // ref
+  el("refCode").textContent = state.refCode;
+}
+
+document.getElementById("tap").addEventListener("click", tap);
+document.getElementById("checkin").addEventListener("click", checkin);
+document.getElementById("nextDay").addEventListener("click", nextDay);
+
+document.getElementById("refBtn").addEventListener("click", ()=>{
+  const code = (document.getElementById("refInput").value||"").trim().toUpperCase();
+  if (!code) return;
+  if (state.usedRef) return toast("Код уже активирован");
+  if (code===state.refCode) return toast("Нельзя использовать свой код");
+  state.usedRef = true; state.energyToday += 500; toast("+500 энергии по коду!");
+  save(); render();
+});
+
+render();
+</script>
+</body>
+</html>
